@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Si Putih dan Si Hitam: Sahabat Penjaga Kebersihan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara ceria ramah anak -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 50%, #f1f8e9 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi Halaman */
+        @keyframes pageFlip {
+            0% { opacity: 0; transform: translateY(15px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-page {
+            animation: pageFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Efek Bayangan Buku A4 */
+        .book-card {
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15), 
+                        0 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+        /* Animasi Mengambang */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        /* Print Styles agar bisa dicetak seperti buku A4 */
+        @media print {
+            body { background: white !important; }
+            .no-print { display: none !important; }
+            .book-card { box-shadow: none !important; border: 2px solid #cbd5e1; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-6 text-slate-800">
+
+    <!-- Header / Navigasi Atas -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-4 bg-white/90 backdrop-blur-md px-4 py-3 rounded-3xl shadow-md border-2 border-sky-100 no-print">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-400 to-emerald-400 flex items-center justify-center text-white text-xl shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-base sm:text-lg text-sky-900 leading-tight">Sahabat Penjaga Kebersihan</h1>
+                <p class="text-xs text-slate-500 font-semibold">Buku Cerita Pendidikan Karakter SD</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Tombol Suara -->
+            <button id="soundToggle" onclick="toggleSound()" class="p-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-700 transition active:scale-95" title="Suara Efek">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+            <!-- Tombol Daftar Halaman -->
+            <button onclick="toggleMenuModal()" class="px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm transition flex items-center gap-2 active:scale-95">
+                <i class="fa-solid fa-list-ol"></i>
+                <span class="hidden sm:inline">Daftar Halaman</span>
+            </button>
+            <!-- Tombol Cetak -->
+            <button onclick="window.print()" class="p-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-700 transition active:scale-95" title="Cetak Halaman">
+                <i class="fa-solid fa-print"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama Buku (Rasio A4 Portrait Friendly) -->
+    <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center my-auto">
+        <div id="bookContainer" class="w-full bg-white rounded-[2rem] book-card overflow-hidden border-4 border-white transition-all duration-300">
+            <!-- Konten Halaman Dinamis akan di-render di sini oleh JavaScript -->
+        </div>
+    </main>
+
+    <!-- Kontrol Navigasi Bawah -->
+    <footer class="w-full max-w-2xl mt-5 flex flex-col items-center gap-3 no-print">
+        <!-- Progress Bar -->
+        <div class="w-full bg-white/80 h-3 rounded-full p-0.5 shadow-inner overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full transition-all duration-300" style="width: 7.69%;"></div>
+        </div>
+
+        <div class="w-full flex items-center justify-between gap-4">
+            <button id="prevBtn" onclick="changePage(-1)" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-white hover:bg-sky-50 text-sky-700 font-display font-bold text-base sm:text-lg shadow-md border-2 border-sky-100 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div class="px-4 py-2 rounded-2xl bg-white/90 font-display font-bold text-slate-700 shadow-sm border border-slate-100 text-sm sm:text-base">
+                <span id="pageIndicator">Sampul</span>
+            </div>
+
+            <button id="nextBtn" onclick="changePage(1)" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-emerald-200 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95 flex items-center justify-center gap-2">
+                <span id="nextBtnText">Mulai Baca</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Daftar Halaman -->
+    <div id="menuModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-sky-100 animate-page max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="font-display font-bold text-xl text-sky-900 flex items-center gap-2">
+                    <i class="fa-solid fa-map text-amber-500"></i> Pilih Halaman Cerita
+                </h2>
+                <button onclick="toggleMenuModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="pageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto py-4 pr-1">
+                <!-- Daftar halaman di-generate via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pesan Notifikasi (Pengganti alert) -->
+    <div id="toastModal" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm z-50 hidden items-center gap-2.5 transition-all">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastText">Pesan</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO SYNTHESIZER (TONE.JS)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.1, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                if (!synth) return;
+
+                if (type === 'flip') {
+                    synth.triggerAttackRelease(["C5", "E5"], "16n");
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["E4", "Eb4"], "8n");
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("G5", "32n");
+                }
+            } catch (e) {
+                console.warn("Audio skipped:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-400';
+            showToast(soundEnabled ? "Efek suara diaktifkan" : "Efek suara dimatikan");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastModal');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        // ==========================================
+        // 2. ILUSTRASI SVG KONSISTEN (SI PUTIH & SI HITAM)
+        // ==========================================
+        // Si Putih: Bulu putih, mata bulat biru, pita merah di leher
+        // Si Hitam: Bulu hitam pekat, mata bulat kuning, syal biru di leher
+        
+        function getCatWhiteSVG(x = 120, y = 130, expression = 'happy', scale = 1, hasGlove = false) {
+            let eyeLeft = `<circle cx="-16" cy="-8" r="7" fill="#0284c7"/><circle cx="-18" cy="-10" r="2.5" fill="#ffffff"/>`;
+            let eyeRight = `<circle cx="16" cy="-8" r="7" fill="#0284c7"/><circle cx="14" cy="-10" r="2.5" fill="#ffffff"/>`;
+            let mouth = `<path d="M -6 6 Q 0 12 6 6" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+            let brow = '';
+
+            if (expression === 'worried') {
+                brow = `<path d="M -24 -18 L -10 -15 M 24 -18 L 10 -15" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>`;
+                mouth = `<ellipse cx="0" cy="8" rx="4" ry="5" fill="#fb7185"/>`;
+            } else if (expression === 'explain') {
+                mouth = `<path d="M -7 5 Q 0 14 7 5 Z" fill="#fb7185"/>`;
+            }
+
+            const gloveLeft = hasGlove ? `<circle cx="-38" cy="48" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/>` : `<circle cx="-38" cy="48" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
+            const gloveRight = hasGlove ? `<circle cx="38" cy="48" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/>` : `<circle cx="38" cy="48" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
+
+            return `
+            <g transform="translate(${x}, ${y}) scale(${scale})">
+                <!-- Ekor Putih -->
+                <path d="M -25 65 Q -60 40 -45 15" stroke="#f8fafc" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <path d="M -25 65 Q -60 40 -45 15" stroke="#cbd5e1" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Badan -->
+                <ellipse cx="0" cy="48" rx="32" ry="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Kaki -->
+                <ellipse cx="-16" cy="80" rx="11" ry="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <ellipse cx="16" cy="80" rx="11" ry="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Tangan -->
+                ${gloveLeft}
+                ${gloveRight}
+                <!-- Kepala -->
+                <circle cx="0" cy="-5" r="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Telinga -->
+                <polygon points="-32,-25 -22,-55 -6,-36" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="-27,-28 -21,-47 -11,-35" fill="#fbcfe8"/>
+                <polygon points="32,-25 22,-55 6,-36" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="27,-28 21,-47 11,-35" fill="#fbcfe8"/>
+                <!-- Wajah -->
+                ${eyeLeft}
+                ${eyeRight}
+                ${brow}
+                <!-- Pipi Merona -->
+                <ellipse cx="-24" cy="3" rx="6" ry="3.5" fill="#fecdd3" opacity="0.8"/>
+                <ellipse cx="24" cy="3" rx="6" ry="3.5" fill="#fecdd3" opacity="0.8"/>
+                <!-- Hidung & Mulut -->
+                <polygon points="-4,0 4,0 0,4" fill="#fb7185"/>
+                ${mouth}
+                <!-- Kumis -->
+                <path d="M -32 -2 L -46 -5 M -32 4 L -46 6 M 32 -2 L 46 -5 M 32 4 L 46 6" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Pita Merah di Leher -->
+                <path d="M -22 25 Q 0 32 22 25" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <polygon points="0,28 -14,20 -14,36" fill="#dc2626"/>
+                <polygon points="0,28 14,20 14,36" fill="#dc2626"/>
+                <circle cx="0" cy="28" r="5" fill="#b91c1c"/>
+            </g>`;
+        }
+
+        function getCatBlackSVG(x = 270, y = 130, expression = 'happy', scale = 1, hasGlove = false) {
+            let eyeLeft = `<circle cx="-16" cy="-8" r="7" fill="#facc15"/><circle cx="-16" cy="-8" r="3" fill="#1e293b"/><circle cx="-18" cy="-10" r="2" fill="#ffffff"/>`;
+            let eyeRight = `<circle cx="16" cy="-8" r="7" fill="#facc15"/><circle cx="16" cy="-8" r="3" fill="#1e293b"/><circle cx="14" cy="-10" r="2" fill="#ffffff"/>`;
+            let mouth = `<path d="M -6 6 Q 0 12 6 6" stroke="#f8fafc" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+            let extra = '';
+
+            if (expression === 'sad') {
+                extra = `<path d="M -24 -16 L -10 -20 M 24 -16 L 10 -20" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                         <circle cx="-22" cy="2" r="3" fill="#38bdf8"/>`;
+                mouth = `<path d="M -7 11 Q 0 5 7 11" stroke="#f8fafc" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+            } else if (expression === 'careless') {
+                mouth = `<path d="M -8 5 Q 0 15 8 5 Z" fill="#fb7185"/>`;
+            } else if (expression === 'proud') {
+                eyeLeft = `<path d="M -22 -8 Q -16 -15 -10 -8" stroke="#facc15" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+                eyeRight = `<path d="M 10 -8 Q 16 -15 22 -8" stroke="#facc15" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+            }
+
+            const gloveLeft = hasGlove ? `<circle cx="-38" cy="48" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/>` : `<circle cx="-38" cy="48" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+            const gloveRight = hasGlove ? `<circle cx="38" cy="48" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/>` : `<circle cx="38" cy="48" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+
+            return `
+            <g transform="translate(${x}, ${y}) scale(${scale})">
+                <!-- Ekor Hitam -->
+                <path d="M 25 65 Q 60 40 45 15" stroke="#1e293b" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <!-- Badan -->
+                <ellipse cx="0" cy="48" rx="32" ry="36" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Kaki -->
+                <ellipse cx="-16" cy="80" rx="11" ry="8" fill="#1e293b"/>
+                <ellipse cx="16" cy="80" rx="11" ry="8" fill="#1e293b"/>
+                <!-- Tangan -->
+                ${gloveLeft}
+                ${gloveRight}
+                <!-- Kepala -->
+                <circle cx="0" cy="-5" r="38" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Telinga -->
+                <polygon points="-32,-25 -22,-55 -6,-36" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="-27,-28 -21,-47 -11,-35" fill="#475569"/>
+                <polygon points="32,-25 22,-55 6,-36" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="27,-28 21,-47 11,-35" fill="#475569"/>
+                <!-- Wajah -->
+                ${eyeLeft}
+                ${eyeRight}
+                ${extra}
+                <!-- Hidung & Mulut -->
+                <polygon points="-4,0 4,0 0,4" fill="#fb7185"/>
+                ${mouth}
+                <!-- Kumis -->
+                <path d="M -32 -2 L -46 -5 M -32 4 L -46 6 M 32 -2 L 46 -5 M 32 4 L 46 6" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Syal Biru di Leher -->
+                <path d="M -26 24 Q 0 34 26 24 L 24 34 Q 0 43 -24 34 Z" fill="#0284c7"/>
+                <path d="M 10 32 L 18 54 L 6 52 L 2 34 Z" fill="#0369a1"/>
+                <path d="M -26 27 Q 0 37 26 27" stroke="#7dd3fc" stroke-width="2" fill="none"/>
+            </g>`;
+        }
+
+        function getParkBackground(isDirty = false) {
+            const sky = isDirty ? '#cbd5e1' : '#bae6fd';
+            const grass = isDirty ? '#a3a380' : '#86efac';
+            const grassDark = isDirty ? '#828264' : '#4ade80';
+            
+            let trashItems = '';
+            if (isDirty) {
+                trashItems = `
+                    <!-- Sampah berserakan -->
+                    <g transform="translate(80, 195) rotate(15)">
+                        <rect x="0" y="0" width="24" height="14" rx="3" fill="#f43f5e"/>
+                        <path d="M 4 4 L 20 10" stroke="#ffe4e6" stroke-width="2"/>
+                    </g>
+                    <g transform="translate(185, 205) rotate(-20)">
+                        <rect x="0" y="0" width="26" height="11" rx="4" fill="#38bdf8" opacity="0.85"/>
+                        <rect x="26" y="2" width="5" height="7" fill="#0284c7"/>
+                    </g>
+                    <g transform="translate(290, 192) rotate(10)">
+                        <circle cx="10" cy="10" r="10" fill="#fef08a"/>
+                        <path d="M 5 8 L 15 12 M 8 4 L 12 16" stroke="#ca8a04" stroke-width="1.5"/>
+                    </g>
+                    <!-- Lalat & Bau -->
+                    <path d="M 90 185 Q 85 175 92 168 M 200 190 Q 206 180 198 172" stroke="#65a30d" stroke-width="2" fill="none" stroke-dasharray="3,3"/>
+                    <circle cx="95" cy="172" r="2.5" fill="#1e293b"/>
+                    <circle cx="205" cy="175" r="2.5" fill="#1e293b"/>
+                `;
+            } else {
+                trashItems = `
+                    <!-- Bunga-bunga Cantik -->
+                    <g transform="translate(55, 195)">
+                        <circle cx="0" cy="0" r="6" fill="#f472b6"/><circle cx="0" cy="0" r="2.5" fill="#fef08a"/>
+                    </g>
+                    <g transform="translate(335, 190)">
+                        <circle cx="0" cy="0" r="6" fill="#fb923c"/><circle cx="0" cy="0" r="2.5" fill="#ffffff"/>
+                    </g>
+                    <g transform="translate(200, 208)">
+                        <circle cx="0" cy="0" r="5" fill="#c084fc"/><circle cx="0" cy="0" r="2" fill="#fef08a"/>
+                    </g>
+                `;
+            }
+
+            return `
+                <!-- Langit -->
+                <rect width="400" height="230" fill="${sky}"/>
+                <!-- Matahari & Awan -->
+                ${!isDirty ? `<circle cx="345" cy="42" r="24" fill="#fde047" opacity="0.9"/>` : ''}
+                <g fill="#ffffff" opacity="0.85">
+                    <circle cx="70" cy="45" r="16"/><circle cx="90" cy="42" r="20"/><circle cx="112" cy="47" r="15"/>
+                    <circle cx="240" cy="35" r="14"/><circle cx="258" cy="33" r="17"/><circle cx="275" cy="37" r="13"/>
+                </g>
+                <!-- Bukit & Pohon -->
+                <ellipse cx="100" cy="165" rx="140" ry="45" fill="${grassDark}"/>
+                <ellipse cx="310" cy="165" rx="140" ry="45" fill="${grassDark}"/>
+                <!-- Pohon Kiri -->
+                <rect x="38" y="95" width="12" height="55" rx="4" fill="#92400e"/>
+                <circle cx="44" cy="85" r="28" fill="${isDirty ? '#65a30d' : '#22c55e'}"/>
+                <circle cx="28" cy="95" r="20" fill="${isDirty ? '#4d7c0f' : '#16a34a'}"/>
+                <!-- Pohon Kanan -->
+                <rect x="348" y="95" width="12" height="55" rx="4" fill="#92400e"/>
+                <circle cx="354" cy="85" r="28" fill="${isDirty ? '#65a30d' : '#22c55e'}"/>
+                <!-- Padang Rumput Utama -->
+                <rect x="0" y="155" width="400" height="75" fill="${grass}"/>
+                ${trashItems}
+            `;
+        }
+
+        // ==========================================
+        // 3. DATA HALAMAN CERITA (SAMPUL + 12 HALAMAN)
+        // ==========================================
+        const storyPages = [
+            {
+                id: 0,
+                label: "Sampul",
+                title: "PETUALANGAN SI PUTIH DAN SI HITAM",
+                subtitle: "Sahabat Penjaga Kebersihan",
+                isCover: true,
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl shadow-inner">
+                    ${getParkBackground(false)}
+                    <!-- Tempat Sampah Hijau & Kuning -->
+                    <g transform="translate(30, 145)">
+                        <rect x="0" y="8" width="26" height="34" rx="4" fill="#16a34a"/>
+                        <rect x="-2" y="3" width="30" height="6" rx="2" fill="#15803d"/>
+                        <text x="13" y="29" font-size="8" fill="white" text-anchor="middle" font-weight="bold">ORG</text>
+                    </g>
+                    <g transform="translate(342, 145)">
+                        <rect x="0" y="8" width="26" height="34" rx="4" fill="#eab308"/>
+                        <rect x="-2" y="3" width="30" height="6" rx="2" fill="#ca8a04"/>
+                        <text x="13" y="29" font-size="8" fill="white" text-anchor="middle" font-weight="bold">ANORG</text>
+                    </g>
+                    ${getCatWhiteSVG(145, 125, 'happy', 0.95)}
+                    ${getCatBlackSVG(255, 125, 'happy', 0.95)}
+                </svg>`,
+                text: "Cerita Bergambar Pendidikan Karakter untuk Siswa Sekolah Dasar (SD)"
+            },
+            {
+                id: 1,
+                label: "Halaman 1",
+                title: "Dua Sahabat di Desa Asri",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Rumah Desa Lucu di Latar -->
+                    <g transform="translate(175, 105)">
+                        <rect x="0" y="18" width="50" height="35" rx="3" fill="#fef3c7"/>
+                        <polygon points="-5,18 25,0 55,18" fill="#f97316"/>
+                        <rect x="20" y="33" width="10" height="20" fill="#92400e"/>
+                    </g>
+                    ${getCatWhiteSVG(135, 128, 'happy', 0.9)}
+                    ${getCatBlackSVG(265, 128, 'happy', 0.9)}
+                </svg>`,
+                text: "Di sebuah desa yang asri, hiduplah dua sahabat bernama Si Putih dan Si Hitam. Si Putih adalah kucing yang sangat rajin dan disiplin menjaga kebersihan desanya. Sementara itu, Si Hitam adalah kucing yang ceria, tetapi ia sering lupa dan sedikit ceroboh."
+            },
+            {
+                id: 2,
+                label: "Halaman 2",
+                title: "Kebiasaan Si Hitam",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    ${getCatWhiteSVG(125, 128, 'worried', 0.9)}
+                    ${getCatBlackSVG(255, 128, 'careless', 0.9)}
+                    <!-- Bungkus Biskuit Terlempar -->
+                    <g transform="translate(310, 170) rotate(35)">
+                        <rect x="0" y="0" width="28" height="16" rx="3" fill="#ef4444"/>
+                        <text x="14" y="11" font-size="7" fill="white" text-anchor="middle" font-weight="bold">SNACK</text>
+                    </g>
+                    <path d="M 285 150 Q 305 145 315 165" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3" fill="none"/>
+                </svg>`,
+                text: "Suatu hari, Si Hitam berjalan-jalan sambil menikmati biskuit yang lezat. Setelah biskuitnya habis, Si Hitam langsung melempar bungkus plastiknya begitu saja ke rumput. Si Putih yang berjalan di sebelahnya segera berhenti dan menegur sahabatnya dengan lembut."
+            },
+            {
+                id: 3,
+                label: "Halaman 3",
+                title: "Lingkungan Menjadi Kotor",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(true)}
+                    ${getCatWhiteSVG(135, 128, 'worried', 0.88)}
+                    ${getCatBlackSVG(265, 128, 'sad', 0.88)}
+                </svg>`,
+                text: "Hari demi hari berlalu, kebiasaan buruk membuang sampah sembarangan membuat taman menjadi sangat kotor. Bungkus plastik dan botol bekas berserakan di mana-mana hingga menimbulkan bau tidak sedap. Taman bermain yang tadinya indah kini menjadi tidak nyaman lagi."
+            },
+            {
+                id: 4,
+                label: "Halaman 4",
+                title: "Nasihat Si Putih",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(true)}
+                    <!-- Balon Pikir Bahaya Sampah -->
+                    <g transform="translate(155, 22)">
+                        <rect x="0" y="0" width="90" height="45" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+                        <text x="45" y="19" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">Bahaya Sampah:</text>
+                        <text x="45" y="33" font-size="8.5" fill="#dc2626" text-anchor="middle" font-weight="bold">Penyakit & Banjir!</text>
+                    </g>
+                    ${getCatWhiteSVG(135, 128, 'explain', 0.9)}
+                    ${getCatBlackSVG(265, 128, 'sad', 0.9)}
+                </svg>`,
+                text: "Si Putih menjelaskan dengan penuh kesabaran tentang bahaya membuang sampah sembarangan. Sampah yang menumpuk bisa menjadi tempat berkembang biak penyakit dan mengundang banyak lalat. Selain itu, sampah plastik yang tersumbat di saluran air bisa menyebabkan banjir saat hujan deras turun."
+            },
+            {
+                id: 5,
+                label: "Halaman 5",
+                title: "Si Hitam Menyadari Kesalahan",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(true)}
+                    <!-- Simbol Hati / Janji -->
+                    <path d="M 200 75 C 195 65, 180 65, 180 78 C 180 90, 200 100, 200 100 C 200 100, 220 90, 220 78 C 220 65, 205 65, 200 75 Z" fill="#f43f5e"/>
+                    ${getCatWhiteSVG(135, 128, 'happy', 0.9)}
+                    ${getCatBlackSVG(265, 128, 'sad', 0.9)}
+                </svg>`,
+                text: "Mendengar penjelasan Si Putih, Si Hitam merasa sangat menyesal atas perbuatannya. Ia tidak menyadari bahwa kecerobohannya bisa merusak lingkungan taman kesayangan mereka. Si Hitam pun berjanji kepada Si Putih bahwa ia ingin berubah dan belajar menjadi penjaga kebersihan."
+            },
+            {
+                id: 6,
+                label: "Halaman 6",
+                title: "Aksi Bersih-Bersih",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Kantong Sampah Besar -->
+                    <g transform="translate(182, 148)">
+                        <path d="M 8 10 Q 18 0 28 10 L 34 45 Q 18 52 2 45 Z" fill="#334155"/>
+                        <rect x="12" y="8" width="12" height="4" fill="#facc15"/>
+                    </g>
+                    ${getCatWhiteSVG(125, 128, 'happy', 0.9, true)}
+                    ${getCatBlackSVG(275, 128, 'happy', 0.9, true)}
+                </svg>`,
+                text: "Tanpa menunda waktu, Si Putih dan Si Hitam memakai sarung tangan pelindung untuk memulai aksi bersih-bersih. Mereka membawa kantong sampah besar dan bergotong royong memunguti sampah di rumput. Kedua sahabat itu bekerja sama dengan gembira dan penuh semangat."
+            },
+            {
+                id: 7,
+                label: "Halaman 7",
+                title: "Belajar Memilah Sampah",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Tong Sampah Organik (Hijau) -->
+                    <g transform="translate(145, 130)">
+                        <rect x="0" y="12" width="44" height="58" rx="6" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+                        <rect x="-3" y="4" width="50" height="9" rx="3" fill="#15803d"/>
+                        <text x="22" y="38" font-size="8" fill="white" text-anchor="middle" font-weight="bold">ORGANIK</text>
+                        <text x="22" y="50" font-size="7" fill="#dcfce7" text-anchor="middle">Daun/Sisa</text>
+                    </g>
+                    <!-- Tong Sampah Anorganik (Kuning) -->
+                    <g transform="translate(210, 130)">
+                        <rect x="0" y="12" width="44" height="58" rx="6" fill="#eab308" stroke="#713f12" stroke-width="2"/>
+                        <rect x="-3" y="4" width="50" height="9" rx="3" fill="#ca8a04"/>
+                        <text x="22" y="38" font-size="7.5" fill="white" text-anchor="middle" font-weight="bold">ANORGANIK</text>
+                        <text x="22" y="50" font-size="7" fill="#fef9c3" text-anchor="middle">Plastik/Botol</text>
+                    </g>
+                    ${getCatWhiteSVG(82, 132, 'happy', 0.85, true)}
+                    ${getCatBlackSVG(318, 132, 'happy', 0.85, true)}
+                </svg>`,
+                text: "Si Putih mengajari Si Hitam cara memilah sampah dengan benar. Sampah organik seperti daun gugur dan sisa makanan dimasukkan ke tempat sampah warna hijau. Sedangkan sampah anorganik seperti botol plastik dan bungkus biskuit dimasukkan ke tempat sampah warna kuning."
+            },
+            {
+                id: 8,
+                label: "Halaman 8",
+                title: "Mengajak Teman-Teman Bergotong Royong",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Teman Kelinci Kecil -->
+                    <g transform="translate(200, 148) scale(0.75)">
+                        <ellipse cx="0" cy="30" rx="22" ry="26" fill="#fed7aa"/>
+                        <circle cx="0" cy="-5" r="26" fill="#fed7aa"/>
+                        <ellipse cx="-10" cy="-38" rx="6" ry="18" fill="#fed7aa"/>
+                        <ellipse cx="10" cy="-38" rx="6" ry="18" fill="#fed7aa"/>
+                        <circle cx="-9" cy="-8" r="4" fill="#1e293b"/>
+                        <circle cx="9" cy="-8" r="4" fill="#1e293b"/>
+                        <path d="M -5 4 Q 0 9 5 4" stroke="#1e293b" stroke-width="2" fill="none"/>
+                    </g>
+                    ${getCatWhiteSVG(105, 130, 'happy', 0.88, true)}
+                    ${getCatBlackSVG(295, 130, 'happy', 0.88, true)}
+                </svg>`,
+                text: "Si Hitam yang semakin bersemangat langsung mengajak teman-teman hewan lainnya untuk bergabung. Bersama-sama, seluruh warga desa bergotong royong membersihkan area taman dan tepi sungai. Pekerjaan yang berat menjadi terasa jauh lebih ringan dan menyenangkan karena dikerjakan bersama."
+            },
+            {
+                id: 9,
+                label: "Halaman 9",
+                title: "Lingkungan Kembali Bersih dan Asri",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Kilau Bersih -->
+                    <g fill="#fef08a">
+                        <polygon points="80,60 83,68 91,71 83,74 80,82 77,74 69,71 77,68"/>
+                        <polygon points="310,65 313,73 321,76 313,79 310,87 307,79 299,76 307,73"/>
+                        <polygon points="200,45 203,53 211,56 203,59 200,67 197,59 189,56 197,53"/>
+                    </g>
+                    ${getCatWhiteSVG(145, 128, 'happy', 0.92)}
+                    ${getCatBlackSVG(255, 128, 'proud', 0.92)}
+                </svg>`,
+                text: "Berkat gotong royong seluruh warga desa, taman bermain kini telah kembali bersih, asri, dan segar. Rumput hijau tampak indah dan bunga-bunga kembali bermekaran dengan cantik. Si Putih dan Si Hitam tersenyum gembira melihat hasil kerja keras mereka bersama."
+            },
+            {
+                id: 10,
+                label: "Halaman 10",
+                title: "Janji Sahabat Penjaga Kebersihan",
+                svg: `
+                <svg viewBox="0 0 400 230" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    <!-- Lencana Bintang Kebersihan -->
+                    <g transform="translate(200, 68)">
+                        <circle cx="0" cy="0" r="24" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                        <text x="0" y="4" font-size="8" fill="#854d0e" text-anchor="middle" font-weight="bold">TELADAN</text>
+                    </g>
+                    ${getCatWhiteSVG(140, 128, 'happy', 0.92)}
+                    ${getCatBlackSVG(260, 128, 'proud', 0.92)}
+                </svg>`,
+                text: "Si Hitam kini bangga karena telah berubah menjadi kucing yang bertanggung jawab. Ia berjanji akan selalu membuang sampah pada tempatnya dan memilahnya setiap hari. Si Putih merasa sangat bangga pada sahabatnya yang kini menjadi teladan kebersihan."
+            },
+            {
+                id: 11,
+                label: "Halaman 11",
+                title: "Pesan Moral & Kuis Interaktif",
+                isQuiz: true,
+                svg: `
+                <svg viewBox="0 0 400 160" class="w-full h-auto rounded-2xl">
+                    ${getParkBackground(false)}
+                    ${getCatWhiteSVG(135, 85, 'happy', 0.75)}
+                    ${getCatBlackSVG(265, 85, 'happy', 0.75)}
+                </svg>`,
+                moral: "Kebersihan lingkungan adalah tanggung jawab kita bersama. Mulailah dari diri sendiri, mulai dari hal kecil, dan mulai dari sekarang!",
+                challenge: "Aku Anak Hebat, Aku Selalu Membuang Sampah pada Tempatnya!"
+            },
+            {
+                id: 12,
+                label: "Halaman 12",
+                title: "Aktivitas Kreatif & Slogan Kita",
+                isActivity: true,
+                slogan: "Lingkungan Bersih, Hidup Sehat, Belajar Semangat!"
+            }
+        ];
+
+        // ==========================================
+        // 4. STATE & LOGIKA RENDER HALAMAN
+        // ==========================================
+        let currentPage = 0;
+        let pledgeChecked = false;
+        let quizAnswers = { q1: null, q2: null, q3: null };
+
+        function renderPage() {
+            const page = storyPages[currentPage];
+            const container = document.getElementById('bookContainer');
+            
+            // Update Indikator & Tombol
+            document.getElementById('pageIndicator').textContent = page.label;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            
+            const nextBtn = document.getElementById('nextBtn');
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (currentPage === 0) {
+                nextBtnText.textContent = "Mulai Baca";
+                nextBtn.disabled = false;
+            } else if (currentPage === storyPages.length - 1) {
+                nextBtnText.textContent = "Selesai";
+                nextBtn.disabled = true;
+            } else {
+                nextBtnText.textContent = "Selanjutnya";
+                nextBtn.disabled = false;
+            }
+
+            // Progress Bar
+            const progress = ((currentPage + 1) / storyPages.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            // Render Berdasarkan Tipe Halaman
+            let html = '';
+
+            if (page.isCover) {
+                html = `
+                <div class="p-6 sm:p-10 flex flex-col items-center text-center bg-gradient-to-b from-sky-50 via-white to-emerald-50 animate-page">
+                    <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm tracking-wide uppercase mb-4 shadow-sm">
+                        Buku Cerita Pendidikan Karakter
+                    </span>
+                    <h1 class="font-display font-bold text-2xl sm:text-4xl text-sky-900 leading-tight mb-2">
+                        ${page.title}
+                    </h1>
+                    <h2 class="font-display font-semibold text-lg sm:text-2xl text-emerald-600 mb-6">
+                        "${page.subtitle}"
+                    </h2>
+                    <div class="w-full max-w-md mb-6 animate-float">
+                        ${page.svg}
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 mb-4">
+                        <span class="px-3 py-1.5 rounded-xl bg-white border-2 border-rose-200 text-rose-700 font-bold text-xs sm:text-sm shadow-sm">
+                            🐱 Si Putih: Rajin & Peduli
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-sky-700 font-bold text-xs sm:text-sm shadow-sm">
+                            🐈‍⬛ Si Hitam: Ceria & Mau Belajar
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm font-semibold">${page.text}</p>
+                </div>`;
+            } else if (page.isQuiz) {
+                html = `
+                <div class="p-5 sm:p-8 flex flex-col gap-5 animate-page">
+                    <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+                        <span class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-sm">${page.label}</span>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800">${page.title}</h2>
+                    </div>
+
+                    <!-- Kotak Pesan Moral -->
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-4 shadow-sm">
+                        <div class="flex items-center gap-2 text-amber-800 font-display font-bold text-base mb-1">
+                            <i class="fa-solid fa-star text-amber-500"></i> Pesan Moral:
+                        </div>
+                        <p class="text-slate-700 font-bold text-sm sm:text-base leading-relaxed">
+                            "${page.moral}"
+                        </p>
+                    </div>
+
+                    <!-- Tantangan Karakter Interaktif -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-emerald-700 tracking-wider">Tantangan Karakter</span>
+                            <p class="font-display font-bold text-emerald-950 text-base sm:text-lg">"${page.challenge}"</p>
+                        </div>
+                        <button onclick="togglePledge()" class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 shrink-0 ${pledgeChecked ? 'bg-emerald-600 text-white shadow-md' : 'bg-white text-emerald-700 border-2 border-emerald-300 hover:bg-emerald-100'}">
+                            <i class="fa-solid ${pledgeChecked ? 'fa-circle-check' : 'fa-hand-sparkles'}"></i>
+                            <span>${pledgeChecked ? 'Saya Berjanji!' : 'Klik Untuk Berjanji'}</span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Pertanyaan Interaktif -->
+                    <div class="space-y-3">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-sky-900 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-sky-500"></i> Ayo Jawab Pertanyaan Cerita!
+                        </h3>
+
+                        <!-- Pertanyaan 1 -->
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <p class="font-bold text-sm sm:text-base text-slate-800 mb-2">1. Warna tempat sampah apakah yang digunakan untuk membuang sampah organik?</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="answerQuiz('q1', true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q1 === true ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 hover:bg-emerald-50'}">🟢 Warna Hijau</button>
+                                <button onclick="answerQuiz('q1', false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q1 === false ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 hover:bg-rose-50'}">🟡 Warna Kuning</button>
+                            </div>
+                        </div>
+
+                        <!-- Pertanyaan 2 -->
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <p class="font-bold text-sm sm:text-base text-slate-800 mb-2">2. Mengapa kita tidak boleh membuang sampah sembarangan di lingkungan sekitar?</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="answerQuiz('q2', true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q2 === true ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 hover:bg-emerald-50'}">Menimbulkan penyakit & banjir</button>
+                                <button onclick="answerQuiz('q2', false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q2 === false ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 hover:bg-rose-50'}">Membuat taman menjadi wangi</button>
+                            </div>
+                        </div>
+
+                        <!-- Pertanyaan 3 -->
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <p class="font-bold text-sm sm:text-base text-slate-800 mb-2">3. Sikap baik apa dari Si Putih dan Si Hitam yang bisa kamu tiru di sekolah?</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="answerQuiz('q3', true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q3 === true ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 hover:bg-emerald-50'}">Gotong royong & memilah sampah</button>
+                                <button onclick="answerQuiz('q3', false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${quizAnswers.q3 === false ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 hover:bg-rose-50'}">Membuang bungkus jajan di laci</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            } else if (page.isActivity) {
+                html = `
+                <div class="p-5 sm:p-8 flex flex-col gap-4 animate-page">
+                    <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+                        <span class="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 font-display font-bold text-sm">${page.label}</span>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800">${page.title}</h2>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                        <h3 class="font-display font-bold text-base text-sky-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-paintbrush text-sky-600"></i> Aktivitas Menggambar:
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-700 font-semibold">
+                            Yuk, gambar dua tempat sampah (Hijau untuk Organik & Kuning untuk Anorganik) atau taman bersih di papan gambar di bawah ini!
+                        </p>
+                    </div>
+
+                    <!-- Alat Warna Canvas -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-2xl">
+                        <div class="flex items-center gap-2">
+                            <button onclick="setBrushColor('#16a34a')" class="w-8 h-8 rounded-full bg-green-600 border-2 border-white shadow hover:scale-110 transition" title="Hijau (Organik)"></button>
+                            <button onclick="setBrushColor('#eab308')" class="w-8 h-8 rounded-full bg-yellow-500 border-2 border-white shadow hover:scale-110 transition" title="Kuning (Anorganik)"></button>
+                            <button onclick="setBrushColor('#0284c7')" class="w-8 h-8 rounded-full bg-sky-600 border-2 border-white shadow hover:scale-110 transition" title="Biru"></button>
+                            <button onclick="setBrushColor('#ef4444')" class="w-8 h-8 rounded-full bg-red-500 border-2 border-white shadow hover:scale-110 transition" title="Merah"></button>
+                            <button onclick="setBrushColor('#1e293b')" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-white shadow hover:scale-110 transition" title="Hitam"></button>
+                        </div>
+                        <button onclick="clearCanvas()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs border border-slate-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eraser"></i> Hapus Kanvas
+                        </button>
+                    </div>
+
+                    <!-- Kanvas Gambar Interaktif -->
+                    <div class="w-full h-52 sm:h-60 bg-white border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden relative touch-none">
+                        <canvas id="drawingCanvas" class="w-full h-full cursor-crosshair block"></canvas>
+                    </div>
+
+                    <!-- Slogan Penutup -->
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl p-4 text-center shadow-md">
+                        <span class="text-xs uppercase tracking-widest font-extrabold opacity-90 block mb-1">Slogan Kita</span>
+                        <p class="font-display font-bold text-lg sm:text-xl">
+                            "${page.slogan}"
+                        </p>
+                    </div>
+                </div>`;
+            } else {
+                // Halaman Cerita Standar (1 - 10)
+                html = `
+                <div class="p-5 sm:p-8 flex flex-col justify-between gap-5 animate-page">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3.5 py-1 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-sm">
+                            ${page.label}
+                        </span>
+                        <h2 class="font-display font-bold text-base sm:text-xl text-slate-700 text-right">
+                            ${page.title}
+                        </h2>
+                    </div>
+
+                    <!-- Area Ilustrasi Besar -->
+                    <div class="w-full bg-sky-50 rounded-3xl p-2 border-2 border-sky-100 shadow-inner">
+                        ${page.svg}
+                    </div>
+
+                    <!-- Area Teks Cerita Ramah Anak SD -->
+                    <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-5 border border-amber-100">
+                        <p class="text-slate-800 text-base sm:text-xl font-bold leading-relaxed tracking-wide">
+                            ${page.text}
+                        </p>
+                    </div>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+
+            if (page.isActivity) {
+                setTimeout(initDrawingCanvas, 50);
+            }
+        }
+
+        // ==========================================
+        // 5. NAVIGASI & INTERAKSI KUIS / KANVAS
+        // ==========================================
+        function changePage(delta) {
+            const next = currentPage + delta;
+            if (next >= 0 && next < storyPages.length) {
+                currentPage = next;
+                playSound('flip');
+                renderPage();
+            }
+        }
+
+        function goToPage(index) {
+            currentPage = index;
+            playSound('flip');
+            renderPage();
+            toggleMenuModal();
+        }
+
+        function toggleMenuModal() {
+            const modal = document.getElementById('menuModal');
+            const list = document.getElementById('pageList');
+            if (modal.classList.contains('hidden')) {
+                list.innerHTML = storyPages.map((p, idx) => `
+                    <button onclick="goToPage(${idx})" class="text-left p-3 rounded-2xl border-2 transition flex items-center gap-3 ${idx === currentPage ? 'bg-sky-50 border-sky-400 text-sky-900' : 'bg-white border-slate-100 hover:border-sky-200 text-slate-700'}">
+                        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                            ${idx === 0 ? '★' : idx}
+                        </span>
+                        <span class="font-bold text-sm line-clamp-1">${p.title}</span>
+                    </button>
+                `).join('');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function togglePledge() {
+            pledgeChecked = !pledgeChecked;
+            if (pledgeChecked) {
+                playSound('success');
+                showToast("Hebat! Kamu adalah Sahabat Penjaga Kebersihan!");
+            } else {
+                playSound('pop');
+            }
+            renderPage();
+        }
+
+        function answerQuiz(qKey, isCorrect) {
+            quizAnswers[qKey] = isCorrect;
+            if (isCorrect) {
+                playSound('success');
+                showToast("Benar sekali! Jawabanmu hebat!");
+            } else {
+                playSound('error');
+                showToast("Ups, coba pilih jawaban yang satunya ya!");
+            }
+            renderPage();
+        }
+
+        // ==========================================
+        // 6. PAPAN GAMBAR DIGITAL (HALAMAN 12)
+        // ==========================================
+        let brushColor = '#16a34a';
+        let isDrawing = false;
+        let canvasCtx = null;
+
+        function setBrushColor(color) {
+            brushColor = color;
+            playSound('pop');
+            showToast("Warna kuas dipilih!");
+        }
+
+        function initDrawingCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            canvasCtx = canvas.getContext('2d');
+            canvasCtx.lineCap = 'round';
+            canvasCtx.lineJoin = 'round';
+            canvasCtx.lineWidth = 5;
+
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const start = (e) => {
+                isDrawing = true;
+                const pos = getPos(e);
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(pos.x, pos.y);
+            };
+
+            const draw = (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                canvasCtx.strokeStyle = brushColor;
+                canvasCtx.lineTo(pos.x, pos.y);
+                canvasCtx.stroke();
+            };
+
+            const stop = () => {
+                isDrawing = false;
+            };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', draw);
+            window.addEventListener('mouseup', stop);
+
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stop);
+        }
+
+        function clearCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            if (canvas && canvasCtx) {
+                canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+                playSound('pop');
+                showToast("Kanvas dibersihkan!");
+            }
+        }
+
+        // Navigasi Keyboard (Panah Kiri & Kanan)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changePage(1);
+            if (e.key === 'ArrowLeft') changePage(-1);
+        });
+
+        // Inisialisasi Awal
+        window.onload = () => {
+            renderPage();
+        };
+    </script>
+</body>
+</html>
